@@ -3,7 +3,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { lazy, Suspense, useEffect } from "react";
 import { toast } from "sonner";
-import { Route, Switch } from "wouter";
+import { Route, Router as WouterRouter, Switch } from "wouter";
 import AppShell from "./components/AppShell";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { loginErrorMessage } from "./const";
@@ -24,16 +24,18 @@ function PageFallback() {
 function Router() {
   return (
     <Suspense fallback={<PageFallback />}>
-      <Switch>
-        <Route path="/" component={Overview} />
-        <Route path="/transactions" component={Transactions} />
-        <Route path="/reports" component={Reports} />
-        <Route path="/categories" component={Categories} />
-        <Route path="/options" component={Options} />
-        <Route path="/options/:id" component={OptionDetail} />
-        <Route path="/404" component={NotFound} />
-        <Route component={NotFound} />
-      </Switch>
+      <WouterRouter base={import.meta.env.BASE_URL}>
+        <Switch>
+          <Route path="/" component={Overview} />
+          <Route path="/transactions" component={Transactions} />
+          <Route path="/reports" component={Reports} />
+          <Route path="/categories" component={Categories} />
+          <Route path="/options" component={Options} />
+          <Route path="/options/:id" component={OptionDetail} />
+          <Route path="/404" component={NotFound} />
+          <Route component={NotFound} />
+        </Switch>
+      </WouterRouter>
     </Suspense>
   );
 }

@@ -171,6 +171,8 @@ function vitePluginPublicPlatformConfig(): Plugin {
 const plugins = [vitePluginPublicPlatformConfig(), react(), tailwindcss(), jsxLocPlugin(), vitePluginManusDebugCollector()];
 
 export default defineConfig({
+  // GitHub Pages serves this project under /finwise/; local/Webdev preview stays at /.
+  base: process.env.GITHUB_ACTIONS ? "/finwise/" : "/",
   plugins,
   resolve: {
     alias: {
