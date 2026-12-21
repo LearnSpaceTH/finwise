@@ -154,7 +154,7 @@ export default function Categories() {
           <Database className="h-5 w-5 text-primary" /> ข้อมูลของคุณ
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          ข้อมูลถูกเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ({state.transactions.length} รายการ · {state.categories.length} หมวดหมู่) การล้างข้อมูลเบราว์เซอร์จะทำให้ข้อมูลหาย แนะนำให้สำรองไฟล์ไว้เป็นระยะ
+          ข้อมูลการเงินเก็บในคุกกี้ของเบราว์เซอร์เครื่องนี้เท่านั้น ({state.transactions.length} รายการ · {state.categories.length} หมวดหมู่) การล้างคุกกี้หรือข้อมูลเว็บไซต์จะทำให้ข้อมูลหาย แนะนำให้สำรองไฟล์ไว้เป็นระยะ คุกกี้นี้ไม่ใช่การเข้ารหัส จึงไม่ควรเก็บข้อมูลลับ
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button variant="outline" onClick={exportJSON}>

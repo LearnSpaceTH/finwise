@@ -1,5 +1,6 @@
 import { useFinance } from "@/lib/finance/store";
 import { monthlyAverages } from "@/lib/finance/analytics";
+import { readCookieValue, writeCookieValue } from "@/lib/finance/cookieStorage";
 import { toISODate } from "@/lib/finance/period";
 import type { OptionInputs, Profile } from "@/lib/finance/options";
 import { useEffect, useMemo, useState } from "react";
@@ -19,15 +20,22 @@ export function useOptionInputs() {
   const { state } = useFinance();
   const [stored, setStored] = useState<StoredInputs>(() => {
     try {
-      const raw = localStorage.getItem(KEY);
-      return raw ? { ...DEFAULTS, ...JSON.parse(raw) } : DEFAULTS;
+      const cookieRaw = readCookieValue(KEY);
+      if (cookieRaw) return { ...DEFAULTS, ...JSON.parse(cookieRaw) };
+      const legacyRaw = localStorage.getItem(KEY);
+      if (legacyRaw) {
+        const migrated = { ...DEFAULTS, ...JSON.parse(legacyRaw) };
+        if (writeCookieValue(KEY, JSON.stringify(migrated))) localStorage.removeItem(KEY);
+        return migrated;
+      }
+      return DEFAULTS;
     } catch {
       return DEFAULTS;
     }
   });
 
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(stored));
+    writeCookieValue(KEY, JSON.stringify(stored));
   }, [stored]);
 
   const avg = useMemo(() => monthlyAverages(state.transactions, state.categories, toISODate(new Date()), 3), [state.transactions, state.categories]);

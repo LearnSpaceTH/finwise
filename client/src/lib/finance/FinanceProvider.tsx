@@ -1,29 +1,27 @@
 import { nanoid } from "nanoid";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { FinanceContext, loadState, normalize, sampleState, saveState, STORAGE_KEY, type FinanceContextValue } from "./store";
+import { FinanceContext, loadState, loadStateAsync, normalize, sampleState, saveStateAsync, type FinanceContextValue } from "./store";
 import type { AppState, Category, Transaction } from "./types";
 
 export function FinanceProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(() => loadState());
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    saveState(state);
-  }, [state]);
-
-  // ซิงก์ข้ามแท็บ
-  useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY && e.newValue) {
-        try {
-          setState(normalize(JSON.parse(e.newValue)));
-        } catch {
-          /* ignore */
-        }
-      }
+    let active = true;
+    void loadStateAsync().then(loaded => {
+      if (!active) return;
+      setState(loaded);
+      setHydrated(true);
+    });
+    return () => {
+      active = false;
     };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
   }, []);
+
+  useEffect(() => {
+    if (hydrated) void saveStateAsync(state);
+  }, [state, hydrated]);
 
   const addTransaction = useCallback((t: Omit<Transaction, "id" | "createdAt">) => {
     setState(s => ({ ...s, transactions: [{ ...t, id: nanoid(10), createdAt: Date.now() }, ...s.transactions] }));

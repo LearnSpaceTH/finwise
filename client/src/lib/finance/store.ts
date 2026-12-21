@@ -1,5 +1,6 @@
 import { nanoid } from "nanoid";
 import { createContext, useContext } from "react";
+import { readCookieValue, readCookieValueAsync, writeCookieValue, writeCookieValueAsync } from "./cookieStorage";
 import { toISODate } from "./period";
 import type { AppState, Category, Transaction, TxType } from "./types";
 
@@ -121,15 +122,39 @@ export function sampleState(today = new Date()): AppState {
 
 export function loadState(): AppState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      const s = sampleState();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
-      return s;
+    const cookieRaw = readCookieValue(STORAGE_KEY);
+    if (cookieRaw) return normalize(JSON.parse(cookieRaw));
+
+    // ย้ายข้อมูลจากเวอร์ชันเดิมให้อัตโนมัติครั้งเดียว แล้วลบสำเนา localStorage
+    const legacyRaw = typeof localStorage === "undefined" ? null : localStorage.getItem(STORAGE_KEY);
+    if (legacyRaw) {
+      return normalize(JSON.parse(legacyRaw));
     }
-    return normalize(JSON.parse(raw));
+
+    return sampleState();
   } catch {
     return emptyState();
+  }
+}
+
+/** อ่าน state ที่บีบอัดด้วย gzip หลัง browser APIs พร้อมใช้งาน */
+export async function loadStateAsync(): Promise<AppState> {
+  try {
+    const cookieRaw = await readCookieValueAsync(STORAGE_KEY);
+    if (cookieRaw) return normalize(JSON.parse(cookieRaw));
+
+    const legacyRaw = typeof localStorage === "undefined" ? null : localStorage.getItem(STORAGE_KEY);
+    if (legacyRaw) {
+      const migrated = normalize(JSON.parse(legacyRaw));
+      if (await writeCookieValueAsync(STORAGE_KEY, JSON.stringify(migrated))) localStorage.removeItem(STORAGE_KEY);
+      return migrated;
+    }
+
+    const s = sampleState();
+    await writeCookieValueAsync(STORAGE_KEY, JSON.stringify(s));
+    return s;
+  } catch {
+    return sampleState();
   }
 }
 
@@ -151,5 +176,9 @@ export function normalize(data: Partial<AppState> | null | undefined): AppState 
 }
 
 export function saveState(s: AppState) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+  writeCookieValue(STORAGE_KEY, JSON.stringify(s));
+}
+
+export async function saveStateAsync(s: AppState) {
+  await writeCookieValueAsync(STORAGE_KEY, JSON.stringify(s));
 }

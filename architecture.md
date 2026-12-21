@@ -2,7 +2,7 @@
 
 ## ภาพรวม
 - React 19 + Vite + Tailwind 4 (static build, `pnpm dev:static` พอร์ต 3000, เผยแพร่ `dist/public`)
-- ไม่มีเซิร์ฟเวอร์/ฐานข้อมูล — ข้อมูลอยู่ใน `localStorage` คีย์ `finwise-state-v1` ผ่าน `FinanceProvider` (`client/src/lib/finance/FinanceProvider.tsx`) และซิงก์ข้ามแท็บด้วย `storage` event
+- ไม่มีเซิร์ฟเวอร์/ฐานข้อมูล — state การเงินเก็บใน first-party cookie ผ่าน `cookieStorage.ts` โดย gzip แล้วแบ่งเป็น metadata และ data chunks (`fw_finwise-state-v1_meta`, `fw_finwise-state-v1_0`, …) พร้อม `SameSite=Lax`, `Path=/` และอายุ 1 ปี ผ่าน `FinanceProvider` (`client/src/lib/finance/FinanceProvider.tsx`)
 - เส้นทาง (wouter): `/`, `/transactions`, `/reports`, `/categories`, `/options`, `/options/:id` — โหลดแบบ lazy
 
 ## ตรรกะโดเมน (`client/src/lib/finance/`)
@@ -10,7 +10,8 @@
 - `period.ts` — ช่วงเวลาวัน/สัปดาห์/เดือน/ปี (สัปดาห์เริ่มจันทร์), ช่วงก่อนหน้า, ป้ายชื่อภาษาไทย (พ.ศ.)
 - `analytics.ts` — totals, txInRange, byCategory (+ เทียบช่วงก่อน), monthlyTrend, dailyInMonth, monthlyAverages, formatTHB
 - `options.ts` — คำนิยามทางเลือก 7 แบบ (ผลตอบแทน/ผันผวน/สภาพคล่อง), futureValue (ทบต้นรายเดือน), evaluateOptions (คะแนน, กรณีแย่/ดี, หมายเหตุ), recommendedMix
-- `store.ts` — ค่าเริ่มต้นหมวดหมู่, ข้อมูลตัวอย่าง (seeded random), normalize/save
+- `store.ts` — ค่าเริ่มต้นหมวดหมู่, ข้อมูลตัวอย่าง (seeded random), normalize และ async load/save ไปยังคุกกี้ gzip; รองรับ migration จาก localStorage รุ่นเก่าครั้งเดียว
+- `cookieStorage.ts` — first-party cookie storage แบบแบ่งชิ้น รองรับ gzip ผ่าน `CompressionStream`/`DecompressionStream` และ fallback Base64/LZW สำหรับความเข้ากันได้เดิม (การบีบอัดไม่ใช่การเข้ารหัส)
 - เทสต์: `server/finance.logic.test.ts` (รันด้วย vitest)
 
 ## UI
