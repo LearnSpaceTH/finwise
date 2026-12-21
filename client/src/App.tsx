@@ -1,36 +1,42 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { toast } from "sonner";
 import { Route, Switch } from "wouter";
+import AppShell from "./components/AppShell";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { loginErrorMessage } from "./const";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import Home from "./pages/Home";
+import { FinanceProvider } from "./lib/finance/FinanceProvider";
 
-// NOTE: About pages
-// - When the app has many pages, lazy-load them instead of importing each one above:
-//   `const Foo = lazy(() => import("./pages/Foo"))`, and wrap `<Switch>` in `<Suspense>`
-// - A page imported above is fetched on every load, and Preview requests each source file
-//   separately, so the number of requests grows with the number of pages
+const Overview = lazy(() => import("./pages/Overview"));
+const Transactions = lazy(() => import("./pages/Transactions"));
+const Reports = lazy(() => import("./pages/Reports"));
+const Categories = lazy(() => import("./pages/Categories"));
+const Options = lazy(() => import("./pages/Options"));
+const OptionDetail = lazy(() => import("./pages/OptionDetail"));
 
-function Router() {
-  // make sure to consider if you need authentication for certain routes
-  return (
-    <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
-      <Route component={NotFound} />
-    </Switch>
-  );
+function PageFallback() {
+  return <div className="py-24 text-center text-sm text-muted-foreground">กำลังโหลด…</div>;
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
+function Router() {
+  return (
+    <Suspense fallback={<PageFallback />}>
+      <Switch>
+        <Route path="/" component={Overview} />
+        <Route path="/transactions" component={Transactions} />
+        <Route path="/reports" component={Reports} />
+        <Route path="/categories" component={Categories} />
+        <Route path="/options" component={Options} />
+        <Route path="/options/:id" component={OptionDetail} />
+        <Route path="/404" component={NotFound} />
+        <Route component={NotFound} />
+      </Switch>
+    </Suspense>
+  );
+}
 
 function App() {
   useEffect(() => {
@@ -40,13 +46,14 @@ function App() {
 
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="light">
         <TooltipProvider>
-          <Toaster />
-          <Router />
+          <FinanceProvider>
+            <Toaster position="top-center" />
+            <AppShell>
+              <Router />
+            </AppShell>
+          </FinanceProvider>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

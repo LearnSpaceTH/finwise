@@ -1,0 +1,1 @@
+{"routes":[{"path":"/","title":"ภาพรวม"},{"path":"/transactions","title":"รายรับรายจ่าย"},{"path":"/reports","title":"สรุปรายหมวด"},{"path":"/categories","title":"หมวดหมู่และข้อมูล"},{"path":"/options","title":"เปรียบเทียบทางเลือก"},{"path":"/options/:id","title":"รายละเอียดความเสี่ยง"}]}
